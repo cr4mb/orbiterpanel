@@ -279,12 +279,40 @@ final class WidgetData {
             JSONObject f = fis.getJSONObject(i);
             out.put(new JSONObject()
                     .put("tier", f.optString("tier")).put("n", f.optInt("tierNum", 9))
-                    .put("type", f.optString("missionType")).put("node", f.optString("node"))
+                    .put("type", missionName(f.optString("missionType"))).put("node", nodeName(f.optString("node")))
                     .put("enemy", f.optString("enemy")).put("end", iso(f.optString("expiry")))
                     .put("storm", f.optBoolean("isStorm")).put("hard", f.optBoolean("isHard")));
         }
         snap.put("fissures", out);
         return snap;
+    }
+
+    /** Tau System nodes the community data doesn't name yet (same table as TAU_NODES in index.html). */
+    private static final String[][] TAU_NODES = {
+            {"TauNode102", "Assassination (Fornax)"}, {"TauNode104", "Void Cascade (Fornax)"}, {"TauNode112", "Mayhem (Fornax)"},
+            {"TauNode120", "Racket (Fornax)"}, {"TauNode122", "Spy (Fornax)"}, {"TauNode124", "Survival (Fornax)"},
+            {"TauNode151", "Olivine (Perita)"}, {"TauNode152", "Ooid (Perita)"}, {"TauNode153", "Garnet (Perita)"},
+            {"TauNode154", "Silica (Perita)"}, {"TauNode155", "Coral (Perita)"}, {"TauNode156", "Basalt (Perita)"},
+    };
+
+    static String nodeName(String n) {
+        if (n == null || !n.startsWith("TauNode")) return n;
+        for (String[] t : TAU_NODES) if (t[0].equals(n)) return t[1];
+        return "Node " + n.substring(7) + " (Tau)";
+    }
+
+    /** "Convoy_defense" / "MT_CONVOY_DEFENSE" -> "Convoy"; other underscored names -> Title Case. */
+    static String missionName(String t) {
+        if (t == null || t.indexOf('_') < 0) return t;
+        String k = t.replaceFirst("(?i)^MT_", "").toLowerCase(Locale.ROOT);
+        if (k.equals("convoy_defense")) return "Convoy";
+        StringBuilder b = new StringBuilder();
+        for (String w : k.split("_")) {
+            if (w.isEmpty()) continue;
+            if (b.length() > 0) b.append(' ');
+            b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+        }
+        return b.toString();
     }
 
     static List<String> list(JSONArray a) {

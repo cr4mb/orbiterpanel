@@ -63,6 +63,7 @@
 :root[data-ui="fortuna"]{--space-rgb:6,10,16;--base-rgb:18,24,36;--hi-rgb:30,40,58;--edge-rgb:255,150,90;--tick-rgb:255,220,190;--acc-rgb:255,140,80;--accent:#ff8c50;--text:#fff1e8;--muted:#c2b1a8;--faint:#6e655f;--warm:#e2bb64;--chroma-a:60,220,200;--chroma-b:255,120,70;--sky-top:#1e1220;--sky-bot:#05060b;--neb-rgb:220,100,60;--core-rgb:255,200,160;--star:#ffd9c2}
 :root[data-ui="nidus"]{--space-rgb:4,10,4;--base-rgb:12,28,12;--hi-rgb:20,46,18;--edge-rgb:150,230,90;--tick-rgb:210,255,180;--acc-rgb:160,240,90;--accent:#a0f05a;--text:#f0ffe6;--muted:#a8c49a;--faint:#5c7a50;--warm:#e2bb64;--chroma-a:220,255,80;--chroma-b:90,200,120;--sky-top:#0f220a;--sky-bot:#030702;--neb-rgb:90,170,40;--core-rgb:200,255,150;--star:#d8ffc4}
 :root[data-ui="lunar"]{--space-rgb:14,3,3;--base-rgb:40,8,8;--hi-rgb:64,14,12;--edge-rgb:255,190,90;--tick-rgb:255,230,180;--acc-rgb:255,200,90;--accent:#ffc85a;--text:#fff3e3;--muted:#d4a998;--faint:#85574d;--warm:#ffd27a;--chroma-a:255,60,50;--chroma-b:255,210,100;--sky-top:#3a0806;--sky-bot:#0b0101;--neb-rgb:200,40,30;--core-rgb:255,210,140;--star:#ffe3b8}
+:root[data-ui="tau"]{--space-rgb:12,5,6;--base-rgb:30,14,16;--hi-rgb:52,24,24;--edge-rgb:232,160,120;--tick-rgb:255,214,186;--acc-rgb:240,168,120;--accent:#f0a878;--text:#fbeee6;--muted:#c8a89c;--faint:#7c5c54;--warm:#f3cf7a;--chroma-a:255,96,70;--chroma-b:110,200,200;--sky-top:#2a1214;--sky-bot:#080305;--neb-rgb:190,90,60;--core-rgb:255,200,150;--star:#ffd8bf}
 :root[data-ui="contrast"]{--space-rgb:0,0,0;--base-rgb:0,0,0;--hi-rgb:34,34,34;--edge-rgb:255,255,255;--tick-rgb:255,255,255;--acc-rgb:255,230,0;--accent:#ffe600;--text:#ffffff;--muted:#e2e2e2;--faint:#a8a8a8;--warm:#ffe600;--chroma-a:0,0,0;--chroma-b:0,0,0;--sky-top:#000000;--sky-bot:#000000;--neb-rgb:0,0,0;--core-rgb:0,0,0;--star:#5a5a5a}
 /* High contrast: solid black panels, stronger edges, no glow, scanlines or rings. */
 :root[data-ui="contrast"]{--edge-a:.6;--panel:rgba(0,0,0,.94);--glow:none}
@@ -174,6 +175,7 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;bac
 .pl.prox::before{content:"";position:absolute;inset:-.22em;border:1px dashed color-mix(in srgb,var(--p1) 60%,transparent);border-radius:50%}
 .chip .pl{margin-right:.15em}
 .chip .pl.ring{margin-inline:.35em .5em}
+.nodeline .pl.ring{margin-inline:.3em .25em}
 .nodeline{display:flex;align-items:center;gap:.4rem;min-width:0}
 .nodeline > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -231,6 +233,8 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;bac
 .chip .gem{width:.6rem;height:.6rem;margin-inline:.35rem .1rem;transform:rotate(45deg);background:var(--tier,var(--void))}
 .chip[aria-pressed="true"]{border-color:var(--tier,var(--void));color:var(--text);background:var(--panel-hi);box-shadow:inset 0 0 .8rem color-mix(in srgb,var(--tier,var(--void)) 25%,transparent)}
 .chip:disabled{opacity:.35}
+.chip[data-fsys="tau"]{margin-right:.45rem}
+.chip.sys{padding-left:.5rem}
 .chip .n{font-family:var(--f-num);font-size:.74rem;color:var(--muted);letter-spacing:0}
 
 /* ---------- rows ---------- */
@@ -535,6 +539,7 @@ const PLANETS = {
   eris:["#cdeea0","#5f9a3c","#1c3417"], "kuva fortress":["#ff8f7f","#a8201f","#330505"], void:["#fff4cf","#e2bb64","#5e420f"],
   zariman:["#f4f7fa","#a9b8c6","#36424e"], duviri:["#ffd1e2","#b9658a","#3a1626"], veil:["#ddc9ff","#7d5bc9","#251a46"],
   "dark refractory":["#f0a0a0","#93394d","#2f0d16"], "höllvania":["#c7f0c9","#5f9a7c","#1b3329"], hollvania:["#c7f0c9","#5f9a7c","#1b3329"],
+  fornax:["#ffd9a8","#a8653a","#2a1510"], perita:["#ffe7b8","#cf9b52","#4a2c10"], tau:["#ffe3c4","#c27a4a","#33180c"],
   _:["#d3dde7","#73869a","#243140"],
 };
 
@@ -555,7 +560,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
 };
-const prefs = Object.assign({ platform:"pc", clock:"auto", scale:"1", ui:"ordis", tab:"world", fisMode:"normal", fisTiers:[], fisFast:false }, store.get("orbiter.prefs", {}));
+const prefs = Object.assign({ platform:"pc", clock:"auto", scale:"1", ui:"ordis", tab:"world", fisMode:"normal", fisTiers:[], fisFast:false, fisSys:"" }, store.get("orbiter.prefs", {}));
 const savePrefs = () => store.set("orbiter.prefs", prefs);
 const applyScale = () => document.documentElement.style.setProperty("--ui-scale", prefs.scale);
 /* UI themes, named after the in-game interface themes they evoke. [id, name, accent, panel, background] for the picker swatches. */
@@ -563,7 +568,7 @@ const UI_THEMES = [
   ["ordis","Ordis","#a6ecff","#06162a","#04142a"], ["lotus","Lotus","#78f0dc","#051e22","#03201f"], ["darklotus","Dark Lotus","#d696ff","#1a0a28","#1a0830"],
   ["stalker","Stalker","#ff5c50","#1a0608","#2a0507"], ["grineer","Grineer","#ffaa3c","#221a0c","#2a1c08"], ["corpus","Corpus","#6eaaff","#0e182a","#0c1a36"],
   ["orokin","Orokin","#f6d68c","#241e12","#2b2210"], ["fortuna","Fortuna","#ff8c50","#121824","#1e1220"], ["nidus","Nidus","#a0f05a","#0c1c0c","#0f220a"],
-  ["lunar","Lunar Renewal","#ffc85a","#280808","#3a0806"], ["contrast","High Contrast","#ffe600","#000000","#000000"],
+  ["lunar","Lunar Renewal","#ffc85a","#280808","#3a0806"], ["tau","Tau","#f0a878","#1e0e10","#2a1214"], ["contrast","High Contrast","#ffe600","#000000","#000000"],
 ];
 const applyUi = () => {
   if (!UI_THEMES.some(t => t[0] === prefs.ui)) prefs.ui = "ordis";
@@ -622,7 +627,7 @@ function planet(node){
 function planetBall(raw){
   const key = raw.toLowerCase().replace(/\s+proxima$/, "").trim();
   const c = PLANETS[key] || PLANETS._;
-  const cls = ["pl", key === "saturn" ? "ring" : "", key === "jupiter" ? "band" : "", /proxima/i.test(raw) ? "prox" : ""].filter(Boolean).join(" ");
+  const cls = ["pl", key === "saturn" || key === "fornax" ? "ring" : "", key === "jupiter" ? "band" : "", /proxima/i.test(raw) ? "prox" : ""].filter(Boolean).join(" ");
   return `<span class="${cls}" style="--p1:${c[0]};--p2:${c[1]};--p3:${c[2]}" aria-hidden="true"></span>`;
 }
 const nodeline = (node, extra = "") => `<span class="nodeline">${planet(node)}<span>${esc(node)}${extra}</span></span>`;
@@ -672,6 +677,26 @@ function itemFile(name){
 const itemImg = (name, cls = "thumb") => img(itemFile(name), cls, name);
 
 /* ================= data shaping ================= */
+/* Tau System nodes. The community data hasn't named them yet, so the feed sends "TauNode124";
+   names come from @wfcd/items Node.json. Once the feed carries real names these entries simply stop matching. */
+const TAU_NODES = { TauNode102:["Assassination","Fornax"], TauNode104:["Void Cascade","Fornax"], TauNode112:["Mayhem","Fornax"],
+  TauNode120:["Racket","Fornax"], TauNode122:["Spy","Fornax"], TauNode124:["Survival","Fornax"],
+  TauNode151:["Olivine","Perita"], TauNode152:["Ooid","Perita"], TauNode153:["Garnet","Perita"],
+  TauNode154:["Silica","Perita"], TauNode155:["Coral","Perita"], TauNode156:["Basalt","Perita"] };
+function nodeName(n){
+  const m = /^TauNode(\d+)$/.exec(n || "");
+  if (!m) return n;
+  const t = TAU_NODES[n];
+  return t ? `${t[0]} (${t[1]})` : `Node ${m[1]} (Tau)`;
+}
+const MISSION_NAMES = { convoy_defense:"Convoy" };
+function missionName(t){ // "Convoy_defense" / "MT_CONVOY_DEFENSE" -> "Convoy"; anything else with underscores -> Title Case
+  if (!t || !/_/.test(t)) return t;
+  const k = String(t).replace(/^MT_/i, "").toLowerCase();
+  return MISSION_NAMES[k] || k.split("_").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+}
+const isTau = node => /\((fornax|perita|tau)\)\s*$/i.test(node || "");
+
 function slim(j){
   const pick = (o, keys) => o ? Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]])) : null;
   const cyc = o => pick(o, ["state","activation","expiry"]);
@@ -686,7 +711,8 @@ function slim(j){
         risks:(m.risks || []).map(r => ({ name:r.name, description:r.description, isHard:!!r.isHard })) })),
       personalModifiers:(a.personalModifiers || []).map(p => ({ name:p.name, description:p.description })) })),
     descendia: j.descendia ? { expiry:j.descendia.expiry, challenges:(j.descendia.challenges || []).map(c => ({ index:c.index, type:c.type, challenge:c.challenge, level:c.level })) } : null,
-    fissures: (j.fissures || []).map(f => pick(f, ["id","node","missionType","enemy","tier","tierNum","expiry","isStorm","isHard"])),
+    fissures: (j.fissures || []).map(f => Object.assign(pick(f, ["id","node","missionType","enemy","tier","tierNum","expiry","isStorm","isHard"]),
+      { node:nodeName(f.node), missionType:missionName(f.missionType) })),
     sortie: pick(j.sortie, ["boss","faction","expiry","variants"]),
     archonHunt: j.archonHunt ? { boss:j.archonHunt.boss, faction:j.archonHunt.faction, expiry:j.archonHunt.expiry,
       missions:(j.archonHunt.missions || []).map(m => pick(m, ["node","type"])) } : null,
@@ -940,15 +966,20 @@ const VIEWS = {
     const modeOf = f => f.isStorm ? "storm" : f.isHard ? "hard" : "normal";
     const counts = { normal:0, hard:0, storm:0 }; all.forEach(f => counts[modeOf(f)]++);
     const inMode = all.filter(f => modeOf(f) === prefs.fisMode);
-    const tierCount = {}; inMode.forEach(f => tierCount[f.tier] = (tierCount[f.tier] || 0) + 1);
+    const sysOf = f => isTau(f.node) ? "tau" : "origin";
+    const sysCount = { origin:0, tau:0 }; inMode.forEach(f => sysCount[sysOf(f)]++);
+    const inSys = inMode.filter(f => !prefs.fisSys || sysOf(f) === prefs.fisSys);
+    const tierCount = {}; inSys.forEach(f => tierCount[f.tier] = (tierCount[f.tier] || 0) + 1);
     const sel = new Set(prefs.fisTiers);
-    const list = inMode
+    const list = inSys
       .filter(f => !sel.size || sel.has(f.tier))
       .filter(f => !prefs.fisFast || FAST.has(f.missionType))
       .sort((a, b) => (a.tierNum || 9) - (b.tierNum || 9) || ts(a.expiry) - ts(b.expiry));
     const seg = [["normal","Normal"],["hard","Steel Path"],["storm","Storms"]].map(([id, l]) =>
       `<button data-fmode="${id}" aria-pressed="${prefs.fisMode === id}">${l} <span class="n">${counts[id]}</span></button>`).join("");
-    const chips = TIERS.map(([t, v, art]) =>
+    const sysChips = [["origin","Origin","earth"],["tau","Tau","fornax"]].map(([id, l, pl]) =>
+        `<button class="chip sys" data-fsys="${id}" aria-pressed="${prefs.fisSys === id}" title="${id === "tau" ? "Fornax and Perita" : "The Origin System"}">${planetBall(pl)}${l} <span class="n">${sysCount[id]}</span></button>`).join("");
+    const chips = sysChips + TIERS.map(([t, v, art]) =>
       `<button class="chip" style="--tier:var(${v})" data-ftier="${t}" aria-pressed="${sel.has(t)}" ${tierCount[t] ? "" : "disabled"}>${img(art[art.length - 1], "", "")}${t} <span class="n">${tierCount[t] || 0}</span></button>`).join("")
       + `<button class="chip" data-ffast aria-pressed="${prefs.fisFast}" title="Capture, Extermination, Sabotage, Rescue"><span class="gem"></span>Fast</button>`;
     const rows = list.map(f => {
@@ -1253,6 +1284,23 @@ function paintSky(){
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
   g.globalAlpha = 1;
+  if (prefs.ui === "tau") { // Tau: two suns behind haze, and a still veil of slanted black rain
+    const m = Math.min(w, h);
+    const sun = (x, y, r, a) => {
+      neb(x, y, r * 7, `rgba(${coreRgb},${a * .16})`);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(255,244,228,${a})`); gr.addColorStop(.75, `rgba(${coreRgb},${a * .75})`); gr.addColorStop(1, `rgba(${coreRgb},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    };
+    sun(w * .78, h * .2, m * .075, .5); sun(w * .9, h * .12, m * .034, .42);
+    g.lineCap = "round";
+    for (let i = 0, k = Math.round(w * h / 1800); i < k; i++) {
+      const x = rnd() * (w + h * .3), y = rnd() * h, len = 8 + rnd() * 22, dark = rnd() < .8;
+      g.strokeStyle = dark ? `rgba(${spaceRgb},${.35 + rnd() * .35})` : `rgba(${coreRgb},${.04 + rnd() * .05})`;
+      g.lineWidth = dark ? .8 + rnd() * .7 : .6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - len * .3, y + len); g.stroke();
+    }
+  }
 }
 
 /* ================= install ================= */
@@ -1740,6 +1788,7 @@ document.addEventListener("click", e => {
     s.has(t) ? s.delete(t) : s.add(t); prefs.fisTiers = [...s]; savePrefs(); render(); return;
   }
   if ("ffast" in b.dataset) { prefs.fisFast = !prefs.fisFast; savePrefs(); render(); return; }
+  if (b.dataset.fsys) { prefs.fisSys = prefs.fisSys === b.dataset.fsys ? "" : b.dataset.fsys; savePrefs(); render(); return; }
   if (b.dataset.vendor) { openVendor(b.dataset.vendor); return; }
   if (b.dataset.act === "inv-toggle") { MS.invOpen = !MS.invOpen; render(); return; }
   if (b.dataset.ev) { EV.open = b.dataset.ev; EV.playing = null; $("#pane").scrollTop = 0; render(); animateIn($("#pane"), 1, "x"); return; }

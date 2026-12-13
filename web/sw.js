@@ -1,6 +1,6 @@
 // Keeps the app shell available offline. Live Warframe data is never cached here;
 // the page keeps its own copy of the last good world state. Game images use the browser's normal cache.
-const VERSION = "orbiter-v5";
+const VERSION = "orbiter-v6";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./items.json", "./worldstate-parser.js", "./event-fx.js", "./licenses.txt", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", e => {

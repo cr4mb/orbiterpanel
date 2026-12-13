@@ -7,7 +7,7 @@
 <p align="center">
   A Warframe second-screen companion for Android, built for the bottom screen of the AYN Thor.<br>
   Live world timers, fissures, missions, events, warframe.market prices and drop chances, at a glance while you play.<br>
-  Four tabs, eleven themes, and Ordis keeping you posted.
+  Four tabs, twelve themes, and Ordis keeping you posted.
 </p>
 
 <p align="center">
@@ -26,8 +26,8 @@
 - Countdowns to the daily reset, sortie, Archon Hunt, Baro Ki'Teer, Teshin's rotation and Darvo's deal; tap a vendor for its details (Baro's location and stock, Teshin's reward, Darvo's price)
 
 **Fissures**
-- Every active Void Fissure, split into Normal, Steel Path and Void Storms
-- Filter by relic tier, or show only fast missions (Capture, Extermination, Sabotage, Rescue)
+- Every active Void Fissure, split into Normal, Steel Path and Void Storms, including Tau's Omnia fissures on Fornax and Perita
+- Filter by system (Origin or Tau) and relic tier, or show only fast missions (Capture, Extermination, Sabotage, Rescue)
 
 **Missions**
 - Running events as a strip of title cards at the top; tap one for its own animation, then progress with milestone markers, every reward tier with pictures, pickups and bounties. Animated themes for recurring events (Plague Star, Ghoul Purge, Star Days, Dog Days, Tennobaum, Lunar New Year, Fomorian and Razorback, Sentient anomalies, Kuva Floods, anniversaries and more) are built in for when they return
@@ -46,7 +46,7 @@
 - Countdowns tick live; the widgets refresh in the background about every 15 minutes
 
 **Look and feel**
-- Eleven color themes inspired by the in-game interface themes: Ordis (default), Lotus, Dark Lotus, Stalker, Grineer, Corpus, Orokin, Fortuna, Nidus, Lunar Renewal and High Contrast
+- Twelve color themes: eleven inspired by the in-game interface themes (Ordis, the default, plus Lotus, Dark Lotus, Stalker, Grineer, Corpus, Orokin, Fortuna, Nidus, Lunar Renewal and High Contrast) and an original Tau theme with twin suns and black rain
 - Status messages in the voice of Ordis, the Orbiter's Cephalon, glitches included
 
 **Made for the Thor's bottom screen**

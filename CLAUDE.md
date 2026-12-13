@@ -9,7 +9,7 @@ Unofficial Warframe second-screen companion for Android, designed for the AYN Th
   - `index.html` – the whole app (HTML, CSS, JS in one file). Tabs: World (cycles, resets, vendor tiles → sheet), Fissures, Missions (event strip → event detail, sortie, Archon, folded invasions, alerts, Nightwave), Search.
   - `event-fx.js` – canvas animations per event theme (`window.EventFX`), matched by event tag/name.
   - `widget.html` – settings screen for home screen widgets (talks to `window.OrbiterWidget`).
-  - `items.json` – item name → image index (`{v:2, c:[categories], i:[[name, image, catIdx, location?]]}`), built from `@wfcd/items`.
+  - `items.json` – item name → image index (`{v:2, c:[categories], i:[[name, image, catIdx, location?]]}`), built from `@wfcd/items`. After a game update, `tools/update-items.py` appends new items from a newer package without reshuffling the rest.
   - `worldstate-parser.js` – bundled WFCD `warframe-worldstate-parser` (English only), used when warframestat.us is down.
   - `sw.js`, `manifest.webmanifest`, icons – for the installable web version.
   - `licenses.txt` – copy of THIRD_PARTY_NOTICES.md shipped in the app (Settings → Open-source licenses). Regenerate both when bundled code changes.
@@ -23,6 +23,7 @@ Unofficial Warframe second-screen companion for Android, designed for the AYN Th
 
 - World state: `https://api.warframestat.us/pc?language=en` (all platforms redirect to pc since crossplay).
   When it fails or is stale (it 404s "WorldState Not Found" during outages, or serves an old copy: older than 15 min or no live fissures) the app reads `https://api.warframe.com/cdn/worldState.php` and parses it with `worldstate-parser.js`.
+- Tau System nodes arrive as `TauNode124` until the community data names them; `TAU_NODES` in index.html and `WidgetData.TAU_NODES` translate them (names from `@wfcd/items` Node.json). Drop entries once warframestat.us sends real names.
 - Drops: `https://api.warframestat.us/drops/search/{query}`.
 - Prices: warframe.market v2 – `/v2/items`, `/v2/orders/item/{slug}/top` (headers Platform, Language, Crossplay).
 - Images: `https://cdn.warframestat.us/img/{imageName}`.

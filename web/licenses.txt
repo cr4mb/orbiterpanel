@@ -253,7 +253,7 @@ and limitations under the License.
 ***************************************************************************** */
 ```
 
-## @wfcd/items 1.1276.19
+## @wfcd/items 1.1276.58
 
 Used in `web/items.json`. Item names, image names and resource locations; web/items.json is derived from it.
 
