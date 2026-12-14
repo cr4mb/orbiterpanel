@@ -20,6 +20,14 @@ FILES = {
 RELIC = re.compile(r"^((?:Lith|Meso|Neo|Axi|Requiem|Omnia|Vanguard)\s+\S+)\s+(Intact|Exceptional|Flawless|Radiant)$")
 
 
+INTERNAL = re.compile(r"(dogtag|dogtagbase|setmod|fusionbundle\w*|head[a-m]|tile|featureitem)$")
+
+
+def internal(name):
+    """Game-internal names that leak into the data ("Lotusoperatorcustomization", "Rarefusionbundle")."""
+    return " " not in name and name[1:].islower() and (len(name) > 15 or bool(INTERNAL.search(name)))
+
+
 def location(desc):
     m = re.search(r"Location:\s*(.+?)\.?\s*$", desc or "", re.S)
     return " ".join(m.group(1).split()) if m else None
@@ -29,6 +37,9 @@ def main(src, dst):
     with open(dst, encoding="utf-8") as f:
         idx = json.load(f)
     cats, rows = idx["c"], idx["i"]
+    pruned = len(rows)
+    rows[:] = [r for r in rows if not internal(r[0])]
+    pruned -= len(rows)
     by_name = {r[0].lower(): r for r in rows}
     added = 0
     for fname, cat in FILES.items():
@@ -39,7 +50,7 @@ def main(src, dst):
             items = json.load(f)
         for it in items:
             name, image = (it.get("name") or "").strip(), it.get("imageName")
-            if not name or not image or "<" in name or not name[0].isalnum():
+            if not name or not image or "<" in name or not name[0].isalnum() or internal(name):
                 continue  # markup-laden internal names, like the original index
             m = RELIC.match(name)
             if fname == "Relics":
@@ -61,7 +72,7 @@ def main(src, dst):
             added += 1
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{added} added, {len(rows)} total")
+    print(f"{added} added, {pruned} internal names removed, {len(rows)} total")
 
 
 if __name__ == "__main__":

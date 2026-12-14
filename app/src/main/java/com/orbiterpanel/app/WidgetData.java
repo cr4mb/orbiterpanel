@@ -280,7 +280,7 @@ final class WidgetData {
             out.put(new JSONObject()
                     .put("tier", f.optString("tier")).put("n", f.optInt("tierNum", 9))
                     .put("type", missionName(f.optString("missionType"))).put("node", nodeName(f.optString("node")))
-                    .put("enemy", f.optString("enemy")).put("end", iso(f.optString("expiry")))
+                    .put("enemy", f.optString("enemy").startsWith("TauNode") ? "" : f.optString("enemy")).put("end", iso(f.optString("expiry")))
                     .put("storm", f.optBoolean("isStorm")).put("hard", f.optBoolean("isHard")));
         }
         snap.put("fissures", out);

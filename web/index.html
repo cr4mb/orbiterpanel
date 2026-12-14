@@ -712,7 +712,7 @@ function slim(j){
       personalModifiers:(a.personalModifiers || []).map(p => ({ name:p.name, description:p.description })) })),
     descendia: j.descendia ? { expiry:j.descendia.expiry, challenges:(j.descendia.challenges || []).map(c => ({ index:c.index, type:c.type, challenge:c.challenge, level:c.level })) } : null,
     fissures: (j.fissures || []).map(f => Object.assign(pick(f, ["id","node","missionType","enemy","tier","tierNum","expiry","isStorm","isHard"]),
-      { node:nodeName(f.node), missionType:missionName(f.missionType) })),
+      { node:nodeName(f.node), missionType:missionName(f.missionType), enemy:/^TauNode/.test(f.enemy || "") ? "" : f.enemy })), // warframestat echoes the node id as the enemy for Tau
     sortie: pick(j.sortie, ["boss","faction","expiry","variants"]),
     archonHunt: j.archonHunt ? { boss:j.archonHunt.boss, faction:j.archonHunt.faction, expiry:j.archonHunt.expiry,
       missions:(j.archonHunt.missions || []).map(m => pick(m, ["node","type"])) } : null,
