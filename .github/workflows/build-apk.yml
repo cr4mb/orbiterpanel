@@ -38,7 +38,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Orbiter Panel build ${{ github.run_number }}
+          name: Orbiter Panel 0.${{ github.run_number }}
           body: |
             Download **OrbiterPanel.apk** below and open it on your Android device to install, or use Settings → Check for updates inside the app.
 

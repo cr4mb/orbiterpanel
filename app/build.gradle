@@ -13,7 +13,7 @@ android {
         minSdk 26
         targetSdk 34
         versionCode runNumber
-        versionName "1.${runNumber}"
+        versionName "0.${runNumber}"
     }
 
     // A fixed key committed to the repo so every build can install over the last one.
