@@ -280,7 +280,7 @@ final class WidgetData {
             out.put(new JSONObject()
                     .put("tier", f.optString("tier")).put("n", f.optInt("tierNum", 9))
                     .put("type", missionName(f.optString("missionType"))).put("node", nodeName(f.optString("node")))
-                    .put("enemy", f.optString("enemy").startsWith("TauNode") ? "" : f.optString("enemy")).put("end", iso(f.optString("expiry")))
+                    .put("enemy", tauEnemy(nodeName(f.optString("node")), f.optString("enemy"))).put("end", iso(f.optString("expiry")))
                     .put("storm", f.optBoolean("isStorm")).put("hard", f.optBoolean("isHard")));
         }
         snap.put("fissures", out);
@@ -299,6 +299,14 @@ final class WidgetData {
         if (n == null || !n.startsWith("TauNode")) return n;
         for (String[] t : TAU_NODES) if (t[0].equals(n)) return t[1];
         return "Node " + n.substring(7) + " (Tau)";
+    }
+
+    /** warframestat echoes the node id as a Tau fissure's enemy; use the region's faction instead. */
+    static String tauEnemy(String node, String enemy) {
+        if (enemy != null && !enemy.isEmpty() && !enemy.startsWith("TauNode")) return enemy;
+        if (node != null && node.endsWith("(Fornax)")) return "Fornax Drowners";
+        if (node != null && node.endsWith("(Perita)")) return "Sump Dazannah";
+        return "";
     }
 
     /** "Convoy_defense" / "MT_CONVOY_DEFENSE" -> "Convoy"; other underscored names -> Title Case. */

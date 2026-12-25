@@ -28,6 +28,7 @@
 **Fissures**
 - Every active Void Fissure, split into Normal, Steel Path and Void Storms, including Tau's Omnia fissures on Fornax and Perita
 - Filter by system (Origin or Tau) and relic tier, or show only fast missions (Capture, Extermination, Sabotage, Rescue)
+- Tap a relic to see which relics of that tier are dropping now, their rewards and drop chances, and warframe.market prices for each reward
 
 **Missions**
 - Running events as a strip of title cards at the top; tap one for its own animation, then progress with milestone markers, every reward tier with pictures, pickups and bounties. Animated themes for recurring events (Plague Star, Ghoul Purge, Star Days, Dog Days, Tennobaum, Lunar New Year, Fomorian and Razorback, Sentient anomalies, Kuva Floods, anniversaries and more) are built in for when they return
@@ -64,6 +65,10 @@
 **Updating:** open Settings in the app and tap **Check for updates**. The first time, Android asks you to allow Orbiter Panel to install apps. Updates keep your settings.
 
 Requires Android 8.0 or newer. Works on any Android phone or tablet, not only the Thor.
+
+## Patch notes
+
+See [CHANGELOG.md](CHANGELOG.md). Each release on the Releases page carries its own notes.
 
 ## How it works
 

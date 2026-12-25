@@ -251,6 +251,9 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;bac
 .fis{background:linear-gradient(90deg,color-mix(in srgb,var(--tier) 9%,transparent),transparent 45%)}
 .fis:nth-child(odd){background-color:rgba(255,255,255,.015)}
 .relic{width:3.1rem;display:flex;flex-direction:column;align-items:center;gap:0}
+button.relic{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:.3rem}
+button.relic:active .art{transform:scale(.92)}
+button.relic:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
 .relic .art{width:2.7rem;height:2.15rem;position:relative;display:grid;place-items:center}
 .relic .art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 .35rem color-mix(in srgb,var(--tier) 55%,transparent))}
 .relic .art img + img{position:absolute;width:70%;height:70%;right:0;bottom:0}
@@ -374,6 +377,26 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;bac
 .reset.tap:active{background:var(--panel-hi)}
 .more-mark{color:var(--accent)}
 .vendor-sheet{width:min(34rem,100%)}
+.relic-sheet{width:min(34rem,100%)}
+.relic-sheet .seg{align-self:flex-start}
+.rl-list{gap:.3rem}
+.rl{border:1px solid var(--edge);background:rgba(var(--base-rgb),.45);border-radius:.15rem}
+.rl.open{border-color:rgba(var(--acc-rgb),.45);background:rgba(var(--hi-rgb),.55)}
+.rl-h{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;width:100%;padding:.45rem .6rem;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rl-h .t{font-family:var(--f-head);font-weight:700;font-size:1rem;letter-spacing:.04em;color:var(--text)}
+.rl-h .s{font-size:.72rem;color:var(--muted);line-height:1.3}
+.rl-rew{list-style:none;margin:0;padding:0 .6rem .5rem;display:flex;flex-direction:column;gap:.15rem}
+.rl-r{display:grid;grid-template-columns:1.9rem minmax(0,1fr) auto minmax(3rem,auto);align-items:center;gap:.5rem;padding:.2rem 0;border-top:1px solid rgba(var(--edge-rgb),.25)}
+.rl-r .ti{width:1.9rem;height:1.9rem;display:grid;place-items:center}
+.rl-r .thumb{width:1.9rem;height:1.9rem;object-fit:contain}
+.rl-name{background:none;border:0;padding:0;color:var(--text);font:inherit;font-size:.85rem;text-align:left;cursor:pointer;line-height:1.2}
+.rl-r.rare .rl-name{color:var(--accent)}
+.rl-r.common .rl-name{color:var(--muted)}
+.rl-r .pct{font-family:var(--f-num);font-size:.72rem;color:var(--faint)}
+.rl-r .pr{font-family:var(--f-num);font-size:.85rem;text-align:right;white-space:nowrap}
+.rl-r .pr .faint{font-size:.7rem}
+.pp{font-family:var(--f-num);color:var(--warm);font-weight:500}
+.faint{color:var(--faint)}
 .vendor-sheet .card{border:0;background:none;padding:0}
 /* ---------- missions: event strip, folded invasions ---------- */
 .ev-strip{display:grid;grid-auto-flow:column;grid-auto-columns:min(15rem,62%);gap:var(--gap);overflow-x:auto;scrollbar-width:none;margin-inline:-.7rem;padding-inline:.7rem;scroll-snap-type:x mandatory}
@@ -560,7 +583,7 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
 };
-const prefs = Object.assign({ platform:"pc", clock:"auto", scale:"1", ui:"ordis", tab:"world", fisMode:"normal", fisTiers:[], fisFast:false, fisSys:"" }, store.get("orbiter.prefs", {}));
+const prefs = Object.assign({ platform:"pc", clock:"auto", scale:"1", ui:"ordis", tab:"world", fisMode:"normal", fisTiers:[], fisFast:false, fisSys:"", relicTier:"Lith" }, store.get("orbiter.prefs", {}));
 const savePrefs = () => store.set("orbiter.prefs", prefs);
 const applyScale = () => document.documentElement.style.setProperty("--ui-scale", prefs.scale);
 /* UI themes, named after the in-game interface themes they evoke. [id, name, accent, panel, background] for the picker swatches. */
@@ -696,6 +719,14 @@ function missionName(t){ // "Convoy_defense" / "MT_CONVOY_DEFENSE" -> "Convoy"; 
   return MISSION_NAMES[k] || k.split("_").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
 }
 const isTau = node => /\((fornax|perita|tau)\)\s*$/i.test(node || "");
+const TAU_ENEMY = { Fornax:"Fornax Drowners", Perita:"Sump Dazannah" }; // per warframe-worldstate-data
+function factionName(f){ return /^FC_/.test(f || "") ? f.slice(3).toLowerCase().split("_").map(w => w[0].toUpperCase() + w.slice(1)).join(" ") : f; }
+/* warframestat echoes the node id as the enemy for Tau nodes; use the region's faction instead */
+function tauEnemy(node, enemy){
+  if (enemy && !/^TauNode/.test(enemy)) return factionName(enemy);
+  const m = /\((Fornax|Perita)\)\s*$/.exec(node || "");
+  return m ? TAU_ENEMY[m[1]] : "";
+}
 
 function slim(j){
   const pick = (o, keys) => o ? Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]])) : null;
@@ -712,11 +743,12 @@ function slim(j){
       personalModifiers:(a.personalModifiers || []).map(p => ({ name:p.name, description:p.description })) })),
     descendia: j.descendia ? { expiry:j.descendia.expiry, challenges:(j.descendia.challenges || []).map(c => ({ index:c.index, type:c.type, challenge:c.challenge, level:c.level })) } : null,
     fissures: (j.fissures || []).map(f => Object.assign(pick(f, ["id","node","missionType","enemy","tier","tierNum","expiry","isStorm","isHard"]),
-      { node:nodeName(f.node), missionType:missionName(f.missionType), enemy:/^TauNode/.test(f.enemy || "") ? "" : f.enemy })), // warframestat echoes the node id as the enemy for Tau
-    sortie: pick(j.sortie, ["boss","faction","expiry","variants"]),
+      { node:nodeName(f.node), missionType:missionName(f.missionType), enemy:tauEnemy(nodeName(f.node), f.enemy) })),
+    sortie: j.sortie ? Object.assign(pick(j.sortie, ["boss","faction","expiry","variants"]),
+      { variants:(j.sortie.variants || []).map(v => Object.assign({}, v, { node:nodeName(v.node), missionType:missionName(v.missionType) })) }) : null,
     archonHunt: j.archonHunt ? { boss:j.archonHunt.boss, faction:j.archonHunt.faction, expiry:j.archonHunt.expiry,
-      missions:(j.archonHunt.missions || []).map(m => pick(m, ["node","type"])) } : null,
-    invasions: (j.invasions || []).filter(i => !i.completed).map(i => ({ id:i.id, node:i.node, desc:i.desc, completion:i.completion, vsInfestation:i.vsInfestation,
+      missions:(j.archonHunt.missions || []).map(m => ({ node:nodeName(m.node), type:missionName(m.type) })) } : null,
+    invasions: (j.invasions || []).filter(i => !i.completed).map(i => ({ id:i.id, node:nodeName(i.node), desc:i.desc, completion:i.completion, vsInfestation:i.vsInfestation,
       attacker:{ faction:i.attacker && i.attacker.faction, reward:i.attacker && i.attacker.reward },
       defender:{ faction:i.defender && i.defender.faction, reward:i.defender && i.defender.reward } })),
     voidTrader: pick(j.voidTrader, ["activation","expiry","location","inventory","character"]),
@@ -724,9 +756,10 @@ function slim(j){
       activeChallenges:(j.nightwave.activeChallenges || []).map(c => pick(c, ["id","title","desc","reputation","isDaily","isElite","expiry"])) } : null,
     steelPath: pick(j.steelPath, ["currentReward","rotation","expiry"]),
     dailyDeals: (j.dailyDeals || []).map(d => pick(d, ["item","originalPrice","salePrice","discount","total","sold","expiry"])),
-    alerts: (j.alerts || []).map(a => ({ id:a.id, expiry:a.expiry, type:a.mission && a.mission.type, node:a.mission && a.mission.node,
-      faction:a.mission && a.mission.faction, reward:a.mission && a.mission.reward })),
+    alerts: (j.alerts || []).map(a => ({ id:a.id, expiry:a.expiry, type:missionName(a.mission && a.mission.type), node:nodeName(a.mission && a.mission.node),
+      faction:tauEnemy(nodeName(a.mission && a.mission.node), a.mission && a.mission.faction), reward:a.mission && a.mission.reward })),
     events: (j.events || []).map(e => Object.assign(pick(e, ["id","description","node","activation","expiry","tooltip","tag","maximumScore","currentScore","health","isPersonal","isCommunity","faction","regionDrops","scoreLocTag"]), {
+      node:nodeName(e.node),
       rewards:(e.rewards || []).map(r => pick(r, ["items","countedItems","credits"])),
       interimSteps:(e.interimSteps || []).map(x => ({ goal:x.goal, reward:x.reward ? pick(x.reward, ["items","countedItems","credits"]) : null })),
       jobs:(e.jobs || []).map(jb => pick(jb, ["type","rewardPool","standingStages","enemyLevels","expiry"])) })),
@@ -985,7 +1018,7 @@ const VIEWS = {
     const rows = list.map(f => {
       const t = TIER[f.tier] || { v:"--text", art:[] };
       return `<li class="row fis" style="--tier:var(${t.v})">
-        <span class="relic"><span class="art"><span class="gem"></span>${t.art.map(a => img(a, "", "")).join("")}</span><b>${esc(f.tier === "Requiem" ? "Req" : f.tier)}</b></span>
+        <button class="relic" data-relics="${esc(f.tier)}" title="What ${esc(f.tier)} relics drop"><span class="art"><span class="gem"></span>${t.art.map(a => img(a, "", "")).join("")}</span><b>${esc(f.tier === "Requiem" ? "Req" : f.tier)}</b></button>
         <div class="main"><span class="t">${esc(f.missionType)}${FAST.has(f.missionType) ? '<span class="fast">fast</span>' : ""}</span>
           <span class="s nodeline">${planet(f.node)}<span>${esc(f.node)}</span>${factionImg(f.enemy)}</span></div>
         ${cd(ts(f.expiry))}
@@ -993,6 +1026,7 @@ const VIEWS = {
     }).join("");
     return `<div class="toolbar"><div class="seg" role="group" aria-label="Fissure type">${seg}</div><div class="chips" role="group" aria-label="Relic tier">${chips}</div></div>
       <div class="view">${notice()}${rows ? `<ul class="rows frame">${rows}</ul>` : `<p class="empty">${ordis("noFissures")}</p>`}
+        ${rows ? `<p class="fine">Tap a relic to see what it drops and what it's worth.</p>` : ""}
         ${S.dataTime ? `<p class="fine">Game data from ${esc(clock(S.dataTime))} · ${S.source === "de" ? "Digital Extremes' feed" : "warframestat.us"} · refreshes every 2 minutes</p>` : ""}</div>`;
   },
 
@@ -1724,6 +1758,124 @@ function openVendor(which){
   sh.querySelector("[data-act=close]").focus();
 }
 
+/* ================= relic rewards (Fissures tab → tap a relic) =================
+   Live from warframestat.us drop tables, so new relics show up without an app update. A relic counts as
+   "dropping now" when some mission or bounty in the drop tables rewards it. Each tier is cached for 12 hours. */
+const RELIC_TIERS = ["Lith","Meso","Neo","Axi","Requiem"];
+const RL = { tier:"Lith", omnia:false, data:{}, state:{}, open:null, prices:{}, queue:[], busy:false };
+function parseRelics(arr, tier){
+  const rel = new RegExp(`^(${tier} \\S+) Relic$`);
+  const rewards = {}, best = {};
+  for (const e of Array.isArray(arr) ? arr : []) {
+    let m = rel.exec(e.place || "");
+    if (m) { (rewards[m[1]] = rewards[m[1]] || []).push([e.item, +e.chance || 0]); continue; }
+    m = rel.exec(e.item || "");
+    if (m && !/relic/i.test(e.place || "") && (!best[m[1]] || +e.chance > best[m[1]][1])) best[m[1]] = [e.place, +e.chance || 0];
+  }
+  return Object.keys(rewards).filter(n => best[n])
+    .sort((a, b) => a.localeCompare(b, "en", { numeric:true }))
+    .map(n => ({ name:n, best:best[n], rewards:rewards[n].sort((a, b) => b[1] - a[1]).slice(0, 6) }));
+}
+function loadRelics(tier, force){
+  const c = !force && store.get("orbiter.relics." + tier, null);
+  if (c && Array.isArray(c.list) && Date.now() - (c.t || 0) < 12 * HOUR) { RL.data[tier] = c.list; RL.state[tier] = "ready"; return; }
+  if (RL.state[tier] === "loading") return;
+  RL.state[tier] = RL.data[tier] ? "ready" : "loading";
+  getJSON(`https://api.warframestat.us/drops/search/${encodeURIComponent(tier + " ")}`).then(arr => {
+    const list = parseRelics(arr, tier);
+    if (!list.length) throw new Error("no relics");
+    RL.data[tier] = list; RL.state[tier] = "ready";
+    store.set("orbiter.relics." + tier, { t:Date.now(), list });
+  }).catch(() => { RL.state[tier] = RL.data[tier] ? "ready" : "error"; })
+    .finally(() => paintRelics());
+}
+/* Platinum: lowest in-game sell order per reward, fetched one at a time (warframe.market allows ~3 requests a second). */
+function slugOf(name){
+  if (!SR.items) return "";
+  if (!SR.slugs || SR.slugsFor !== SR.items) { SR.slugs = new Map(SR.items.map(i => [i[1].toLowerCase(), i[0]])); SR.slugsFor = SR.items; }
+  return SR.slugs.get(String(name).toLowerCase()) || "";
+}
+function queuePrices(names){
+  for (const n of names) if (!RL.prices[n] && slugOf(n) && !RL.queue.includes(n)) RL.queue.push(n);
+  if (RL.busy) return;
+  const next = () => {
+    const n = RL.queue.shift();
+    if (!n) { RL.busy = false; return; }
+    RL.busy = true; RL.prices[n] = { state:"loading" };
+    marketJSON(`/v2/orders/item/${encodeURIComponent(slugOf(n))}/top`).then(j => {
+      const sell = ((j && (j.data || j.payload)) || {}).sell || [];
+      const low = sell.length ? Math.min(...sell.map(o => +o.platinum || Infinity)) : null;
+      RL.prices[n] = { state:"ready", p:isFinite(low) ? low : null };
+    }).catch(() => { RL.prices[n] = { state:"error" }; })
+      .finally(() => { paintRelics(); setTimeout(next, 350); });
+  };
+  next();
+}
+function relicRarity(chance){ return chance >= 20 ? "common" : chance >= 10 ? "uncommon" : "rare"; }
+function relicHtml(){
+  const tier = RL.tier, st = RL.state[tier], list = RL.data[tier] || [];
+  const tabs = RELIC_TIERS.map(t => `<button data-rl-tier="${t}" aria-pressed="${t === tier}">${t === "Requiem" ? "Req" : t}</button>`).join("");
+  let body;
+  if (st === "error") body = `<div class="banner"><span>Couldn't load the drop tables from warframestat.us.</span><button data-act="rl-retry">Retry</button></div>`;
+  else if (!list.length) body = `<p class="tagline">Reading the drop tables…</p>`;
+  else body = `<ul class="rows rl-list">${list.map(r => {
+    const open = RL.open === r.name;
+    const prices = r.rewards.map(([n]) => RL.prices[n]);
+    const known = r.rewards.every(([n], i) => !slugOf(n) || (prices[i] && prices[i].state !== "loading" && prices[i].state));
+    const avg = known ? r.rewards.reduce((s, [n, c], i) => s + (prices[i] && prices[i].p ? prices[i].p * c / 100 : 0), 0) : null;
+    return `<li class="rl${open ? " open" : ""}"><button class="rl-h" data-rl-open="${esc(r.name)}" aria-expanded="${open}">
+        <span class="t">${esc(r.name)}</span>
+        <span class="s">${open && avg !== null ? `Average <b class="pp">${Math.round(avg)}p</b> · ` : ""}Best drop: ${esc(r.best[0])} · ${r.best[1]}%</span></button>
+      ${open ? `<ul class="rl-rew">${r.rewards.map(([n, c], i) => {
+        const p = prices[i], slug = slugOf(n);
+        const price = !slug ? `<span class="faint">untradable</span>` : !p || p.state === "loading" ? `<span class="faint">…</span>`
+          : p.state === "error" ? `<span class="faint">—</span>` : p.p === null ? `<span class="faint">no sellers</span>` : `<b class="pp">${p.p}p</b>`;
+        return `<li class="rl-r ${relicRarity(c)}"><span class="ti">${itemImg(n)}</span><button class="rl-name" data-rl-item="${esc(n)}">${esc(n)}</button>
+          <span class="pct">${c}%</span><span class="pr">${price}</span></li>`;
+      }).join("")}</ul>` : ""}</li>`;
+  }).join("")}</ul>`;
+  return `<div class="sheet-body frame relic-sheet">
+    <div class="sec-h"><h2 id="sheet-h">Relics dropping now</h2></div>
+    ${RL.omnia ? `<p class="fine">Omnia fissures take a relic of any tier.</p>` : ""}
+    <div class="seg" role="group" aria-label="Relic tier">${tabs}</div>
+    ${body}
+    <p class="fine">Drop tables from warframestat.us; intact chances. Prices are the lowest in-game sell order on warframe.market. Tap a reward to look it up.</p>
+    <button class="btn" data-act="close">Close</button></div>`;
+}
+function paintRelics(){
+  const sh = $("#sheet"), body = sh.querySelector(".relic-sheet");
+  if (sh.hidden || !body) return;
+  const y = body.scrollTop;
+  sh.innerHTML = relicHtml();
+  sh.querySelector(".relic-sheet").scrollTop = y;
+}
+function openRelics(tier){
+  RL.omnia = tier === "Omnia";
+  RL.tier = RELIC_TIERS.includes(tier) ? tier : (RELIC_TIERS.includes(prefs.relicTier) ? prefs.relicTier : "Lith");
+  RL.open = null;
+  loadMarketItems(); loadRelics(RL.tier);
+  const sh = $("#sheet");
+  sh.innerHTML = relicHtml(); sh.hidden = false;
+  if (!REDUCED.matches && sh.firstElementChild.animate) sh.firstElementChild.animate([{ opacity:0, transform:"translateY(14px)" }, { opacity:1, transform:"none" }], { duration:240, easing:"cubic-bezier(.2,.75,.25,1)" });
+  sh.querySelector("[data-act=close]").focus();
+}
+function relicClick(b){
+  if (b.dataset.rlTier) { RL.tier = prefs.relicTier = b.dataset.rlTier; savePrefs(); RL.open = null; loadRelics(RL.tier); paintRelics(); return true; }
+  if (b.dataset.act === "rl-retry") { RL.state[RL.tier] = null; loadRelics(RL.tier, true); paintRelics(); return true; }
+  if (b.dataset.rlOpen) {
+    RL.open = RL.open === b.dataset.rlOpen ? null : b.dataset.rlOpen;
+    const r = (RL.data[RL.tier] || []).find(x => x.name === RL.open);
+    if (r) queuePrices(r.rewards.map(x => x[0]));
+    paintRelics(); return true;
+  }
+  if (b.dataset.rlItem) {
+    const name = b.dataset.rlItem;
+    $("#sheet").hidden = true;
+    switchTab("search"); openDetail(name, slugOf(name), "", null); return true;
+  }
+  return false;
+}
+
 /* ================= settings ================= */
 function openSettings(){
   const sh = $("#sheet");
@@ -1765,6 +1917,8 @@ document.addEventListener("click", e => {
     else d.documentElement.requestFullscreen({ navigationUI:"hide" }).catch(() => {});
     return;
   }
+  if (b.closest(".relic-sheet") && relicClick(b)) return;
+  if (b.dataset.relics) { openRelics(b.dataset.relics); return; }
   if (b.dataset.act === "close") { closeSettings(); return; }
   if (b.dataset.act === "licenses") { openLicenses(); return; }
   if (b.dataset.act === "back-settings") { openSettings(); return; }

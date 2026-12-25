@@ -34,14 +34,18 @@ jobs:
           name: OrbiterPanel-apk
           path: OrbiterPanel.apk
 
+      # Release page text: the newest section of CHANGELOG.md, then the install note.
+      - name: Write release notes
+        run: |
+          awk '/^## /{n++; if(n==2) exit; next} n==1' CHANGELOG.md > notes.md
+          printf '\n---\n\nDownload **OrbiterPanel.apk** below and open it on your Android device to install, or use Settings → Check for updates inside the app. All patch notes: [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md).\n\nUnofficial fan project built with AI assistance. Not affiliated with Digital Extremes. See the README for disclaimers.\n' >> notes.md
+          cat notes.md
+
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Orbiter Panel 0.${{ github.run_number }}
-          body: |
-            Download **OrbiterPanel.apk** below and open it on your Android device to install, or use Settings → Check for updates inside the app.
-
-            Unofficial fan project built with AI assistance. Not affiliated with Digital Extremes. See the README for disclaimers.
+          body_path: notes.md
           files: OrbiterPanel.apk
           make_latest: true

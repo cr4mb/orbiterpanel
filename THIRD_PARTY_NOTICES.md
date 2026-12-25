@@ -4,7 +4,7 @@ Orbiter Panel includes the open-source software listed below. Each is used under
 
 Not covered here: Warframe and all related names, images and game data belong to Digital Extremes Ltd. Game images are loaded at runtime from cdn.warframestat.us and are not part of this repository. Fonts (Rajdhani, Saira Semi Condensed, IBM Plex Mono) are loaded from Google Fonts at runtime under the SIL Open Font License.
 
-## warframe-worldstate-parser 5.5.7
+## warframe-worldstate-parser 5.5.18
 
 Used in `web/worldstate-parser.js`. Parses Digital Extremes' world state feed (backup data source).
 
@@ -32,7 +32,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## warframe-worldstate-data 3.17.1
+## warframe-worldstate-data 3.22.1
 
 Used in `web/worldstate-parser.js`. English names for nodes, missions, factions and modifiers.
 
@@ -143,7 +143,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## libphonenumber-js 1.13.15
+## libphonenumber-js 1.13.19
 
 Used in `web/worldstate-parser.js`. Dependency of class-validator.
 
